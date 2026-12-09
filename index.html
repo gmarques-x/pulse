@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="everforest-dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>pulse · Lisboa &amp; Global News Desk</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d232b' stroke='%23434e59' stroke-width='1.5'/%3E%3Cpath d='M16 7 L18.2 13.8 L25 16 L18.2 18.2 L16 25 L13.8 18.2 L7 16 L13.8 13.8 Z' fill='%2383c092'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var alias = {
+          "everforest-dark": "everforest-dark",
+          "everforest": "everforest-dark",
+          "nord-dark": "nord-dark",
+          "nord": "nord-dark",
+          "everforest-light": "everforest-light",
+          "light": "everforest-light"
+        };
+        var q = new URLSearchParams(location.search).get("theme");
+        var s = localStorage.getItem("pulse-tui-theme");
+        var t = (q && alias[q]) ? alias[q] : ((s && alias[s]) ? alias[s] : "everforest-dark");
+        document.documentElement.dataset.theme = t;
+      } catch (_) {
+        document.documentElement.dataset.theme = "everforest-dark";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to feeds</a>
+
+  <div class="viewport-shell">
+    <div class="tui-frame" id="top">
+      <!-- 1. Dotfiles Installer & Lab Dashboard Header -->
+      <header class="tui-header">
+        <div class="header-top">
+          <a href="#top" class="brand-block">
+            <span class="brand-sigil" aria-hidden="true">✦</span>
+            <h1 class="brand-title">pulse</h1>
+            <span class="brand-sub" id="weatherSummary">· Lisboa &amp; Global News Desk · 15°C</span>
+          </a>
+
+          <div class="header-meta">
+            <button type="button" id="refreshBtn" class="meta-btn sync-pill" title="Refresh all feeds (r)">
+              <span id="syncGlyph" class="glyph-ok" aria-hidden="true">✓</span>
+              <span id="refreshLabel">synced</span>
+            </button>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <button type="button" id="openSettingsBtn" class="meta-btn" title="Configure RSS sources and sync (s)">sources</button>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <button type="button" id="cycleThemeBtn" class="meta-btn" title="Cycle theme (t)">everforest dark</button>
+            <span class="meta-sep meta-sep-date" aria-hidden="true">·</span>
+            <span id="liveDate">Wed 9 Dec</span>
+            <span class="meta-sep meta-sep-clock" aria-hidden="true">·</span>
+            <span id="liveClock" class="tabular">--:--:--</span>
+          </div>
+        </div>
+
+        <!-- Signature Dotfiles Block-Fill Progress Bar -->
+        <div class="progress-row" aria-label="Feed freshness status">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="syncProgressbar">
+            <div id="syncProgressFill" class="progress-fill" style="width: 100%;"></div>
+          </div>
+          <div class="progress-stats">
+            <span id="feedFraction"><strong>18/18</strong> feeds</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span id="feedModeLabel">curated snapshot</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span id="lastUpdatedTime" class="tabular">just now</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="tui-rule" aria-hidden="true"></div>
+
+      <!-- 2. Flat Typographic Telemetry Strip (No Card Cages) -->
+      <section class="telemetry-strip" aria-label="Daily desk overview">
+        <a href="#frontpage" class="metric-cell">
+          <span class="metric-head"><span>world &amp; pt</span><span class="glyph-ok" aria-hidden="true">✓</span></span>
+          <span class="metric-val-line"><span class="metric-val">10 leads</span><span class="metric-unit">9m ago</span></span>
+          <span class="metric-sub">FT · Reuters · Público · ECO</span>
+        </a>
+
+        <a href="#social-trends" class="metric-cell">
+          <span class="metric-head"><span>x.com &amp; ig</span><span class="metric-spark" aria-hidden="true">▁▃▅▆█▇</span></span>
+          <span class="metric-val-line"><span class="metric-val">6 trends</span><span class="metric-unit">218K</span></span>
+          <span class="metric-sub">#SLBenfica · Gemini · Lisboa</span>
+        </a>
+
+        <a href="#ai-desk" class="metric-cell">
+          <span class="metric-head"><span>ai &amp; google</span><span class="glyph-active" aria-hidden="true">✦</span></span>
+          <span class="metric-val-line"><span class="metric-val">+5.9k ★</span><span class="metric-unit">4 repos</span></span>
+          <span class="metric-sub">DeepMind · AI Studio · Gemma</span>
+        </a>
+
+        <a href="#networking" class="metric-cell">
+          <span class="metric-head"><span>net &amp; ddi</span><span class="glyph-sky" aria-hidden="true">◈</span></span>
+          <span class="metric-val-line"><span class="metric-val">54.8% ROA</span><span class="metric-unit">DELEG</span></span>
+          <span class="metric-sub">Kea 2.6 · DoQ · BGP RPKI</span>
+        </a>
+
+        <a href="#cybersecurity" class="metric-cell is-fault">
+          <span class="metric-head"><span>cybersec</span><span class="glyph-fault" aria-hidden="true">!</span></span>
+          <span class="metric-val-line"><span class="metric-val">1 critical</span><span class="metric-unit">4 CVEs</span></span>
+          <span class="metric-sub">CNCS PT · VPN · BIND 9</span>
+        </a>
+
+        <a href="#sports-benfica" class="metric-cell is-benfica">
+          <span class="metric-head"><span>sl benfica</span><span class="glyph-fault" aria-hidden="true">★</span></span>
+          <span class="metric-val-line"><span class="metric-val">#1 · 34 pts</span><span class="metric-unit">20:00</span></span>
+          <span class="metric-sub">vs Inter · UCL Luz tonight</span>
+        </a>
+      </section>
+
+      <!-- 3. Sticky TUI Navigation Tabs & Quick Filter Bar -->
+      <div class="tui-toolbar">
+        <nav class="tui-tablist" aria-label="Sections">
+          <a href="#frontpage" class="tui-tab" aria-current="true">1 world &amp; pt</a>
+          <a href="#ai-desk" class="tui-tab">2 ai &amp; google</a>
+          <a href="#networking" class="tui-tab">3 net &amp; ddi</a>
+          <a href="#cybersecurity" class="tui-tab">4 cyber</a>
+          <a href="#hardware" class="tui-tab">5 hardware</a>
+          <a href="#greentech" class="tui-tab">6 green tech</a>
+          <a href="#social-pt" class="tui-tab">7 portugal</a>
+          <a href="#kids-pt" class="tui-tab">8 kids</a>
+          <a href="#sports-benfica" class="tui-tab tui-tab-benfica">9 benfica</a>
+        </nav>
+
+        <form id="searchForm" class="quick-search" role="search">
+          <label for="searchInput" class="sr-only">Filter feeds or search the web</label>
+          <span class="search-prompt" aria-hidden="true">/</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="filter feeds or Enter to search web"
+            autocomplete="off"
+          >
+          <button type="button" id="clearSearchBtn" class="clear-search" hidden>esc</button>
+        </form>
+      </div>
+
+      <!-- Main Feed Workspace -->
+      <main id="main-content" class="tui-body">
+        <div id="searchBanner" class="search-banner" hidden>
+          <p id="searchSummary"></p>
+          <a id="webSearchFallback" href="https://www.google.com" target="_blank" rel="noopener noreferrer">open web search ↗</a>
+        </div>
+
+        <!-- SECTION 1: World (Left) & Portugal (Right) + X.com & Instagram Trends -->
+        <section id="frontpage" class="desk-section" aria-label="Main topics in the World and Portugal">
+          <div class="frontpage-split">
+            <div class="zone-box feed-column" id="worldColumn">
+              <div class="zone-legend">
+                <h2 class="zone-title"><span class="glyph-sky" aria-hidden="true">▸</span> world today</h2>
+                <span class="zone-meta">Reuters · FT · BBC · AP</span>
+              </div>
+              <div id="worldLeadContainer"></div>
+              <ul id="worldList" class="tree-list"></ul>
+            </div>
+
+            <div class="zone-box feed-column" id="portugalColumn">
+              <div class="zone-legend">
+                <h2 class="zone-title"><span class="glyph-ok" aria-hidden="true">▸</span> portugal today</h2>
+                <span class="zone-meta">Público · Expresso · Observador · ECO</span>
+              </div>
+              <div id="portugalLeadContainer"></div>
+              <ul id="portugalList" class="tree-list"></ul>
+            </div>
+          </div>
+
+          <div id="social-trends" class="zone-box social-zone" aria-labelledby="socialTrendsHeading">
+            <div class="zone-legend">
+              <h2 id="socialTrendsHeading" class="zone-title"><span class="glyph-active" aria-hidden="true">✦</span> x.com &amp; instagram trends</h2>
+              <span class="zone-meta">portugal &amp; global pulse</span>
+            </div>
+            <div class="zone-toolbar">
+              <span class="zone-hint">filter platform</span>
+              <fieldset class="tui-segmented" aria-label="Filter social trends by platform">
+                <legend class="sr-only">Social platform</legend>
+                <label><input type="radio" name="socialFilter" value="all" checked><span>all</span></label>
+                <label><input type="radio" name="socialFilter" value="x"><span>x.com</span></label>
+                <label><input type="radio" name="socialFilter" value="instagram"><span>instagram</span></label>
+              </fieldset>
+            </div>
+            <div id="socialTrendsGrid" class="trends-grid"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: AI, Google AI, Tools, GitHub Repos & Tutorials -->
+        <section id="ai-desk" class="desk-section deferred-section" aria-labelledby="aiHeading">
+          <div class="zone-box">
+            <div class="zone-legend">
+              <h2 id="aiHeading" class="zone-title"><span class="glyph-active" aria-hidden="true">✦</span> ai, google ai &amp; builder tools</h2>
+              <span class="zone-meta">DeepMind · Google AI · GitHub · MIT Tech Review</span>
+            </div>
+
+            <div class="zone-toolbar">
+              <span class="zone-hint">view track</span>
+              <fieldset class="tui-segmented" aria-label="Filter AI desk view">
+                <legend class="sr-only">AI category</legend>
+                <label><input type="radio" name="aiFilter" value="all" checked><span>overview</span></label>
+                <label><input type="radio" name="aiFilter" value="google"><span>google ai</span></label>
+                <label><input type="radio" name="aiFilter" value="repos"><span>tools &amp; repos</span></label>
+                <label><input type="radio" name="aiFilter" value="tutorials"><span>tutorials</span></label>
+              </fieldset>
+            </div>
+
+            <div id="aiDeskGrid" class="ai-grid">
+              <div class="ai-col" data-ai-group="general">
+                <h3 class="tree-group-heading"><span class="glyph-ok" aria-hidden="true">✓</span> general ai news</h3>
+                <ul id="aiGeneralList" class="tree-list"></ul>
+              </div>
+
+              <div class="ai-col ai-col-google" data-ai-group="google">
+                <h3 class="tree-group-heading"><span class="glyph-active" aria-hidden="true">✦</span> google ai &amp; deepmind</h3>
+                <ul id="aiGoogleList" class="tree-list"></ul>
+              </div>
+
+              <div class="ai-col" data-ai-group="repos">
+                <h3 class="tree-group-heading"><span class="glyph-sky" aria-hidden="true">▸</span> trending tools &amp; github repos</h3>
+                <ul id="aiReposList" class="tree-list"></ul>
+              </div>
+
+              <div class="ai-col" data-ai-group="tutorials">
+                <h3 class="tree-group-heading"><span class="glyph-warn" aria-hidden="true">▸</span> hands-on tutorials</h3>
+                <ul id="aiTutorialsList" class="tree-list"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: Technology - Networking & DDI -->
+        <section id="networking" class="desk-section deferred-section" aria-labelledby="networkingHeading">
+          <div class="zone-box">
+            <div class="zone-legend">
+              <h2 id="networkingHeading" class="zone-title"><span class="glyph-sky" aria-hidden="true">◈</span> networking &amp; ddi</h2>
+              <span class="zone-meta">DNS · DHCP · IPAM · Packet Pushers · APNIC · Cloudflare · ISC</span>
+            </div>
+
+            <dl id="ddiPulseBar" class="ddi-pulse-strip"></dl>
+            <div id="networkingGrid" class="editorial-three-col"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: Cybersecurity -->
+        <section id="cybersecurity" class="desk-section deferred-section" aria-labelledby="cyberHeading">
+          <div class="cyber-split">
+            <div class="zone-box">
+              <div class="zone-legend">
+                <h2 id="cyberHeading" class="zone-title"><span class="glyph-fault" aria-hidden="true">!</span> cybersecurity intel</h2>
+                <span class="zone-meta">CNCS PT · Krebs · BleepingComputer · THN</span>
+              </div>
+              <ul id="cyberStoriesList" class="tree-list"></ul>
+            </div>
+
+            <div class="zone-box">
+              <div class="zone-legend">
+                <h2 class="zone-title"><span class="glyph-warn" aria-hidden="true">▲</span> active cve watchlist</h2>
+                <span class="zone-meta">CISA · vendor advisories</span>
+              </div>
+              <div class="table-scroll">
+                <table class="tui-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Advisory</th>
+                      <th scope="col">Affected system</th>
+                      <th scope="col">Severity</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cveTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: Computers, Gadgets, Arduino, Raspberry Pi & 3D Printing -->
+        <section id="hardware" class="desk-section deferred-section" aria-labelledby="hardwareHeading">
+          <div class="two-col-split">
+            <div class="zone-box">
+              <div class="zone-legend">
+                <h2 id="hardwareHeading" class="zone-title"><span class="glyph-sky" aria-hidden="true">▸</span> computers &amp; gadgets</h2>
+                <span class="zone-meta">Pplware · Notebookcheck · Chips &amp; Cheese</span>
+              </div>
+              <ul id="gadgetsList" class="tree-list"></ul>
+            </div>
+
+            <div class="zone-box">
+              <div class="zone-legend">
+                <h2 class="zone-title"><span class="glyph-ok" aria-hidden="true">▸</span> arduino &amp; raspberry pi bench</h2>
+                <span class="zone-meta">Raspberry Pi · Hackaday · Arduino · CNX</span>
+              </div>
+              <ul id="makerList" class="tree-list"></ul>
+            </div>
+          </div>
+
+          <div class="zone-box">
+            <div class="zone-legend">
+              <h2 class="zone-title"><span class="glyph-plum" aria-hidden="true">✦</span> 3d printing · news &amp; ig trends</h2>
+              <span class="zone-meta">All3DP · CNC Kitchen · Prusa · Instagram</span>
+            </div>
+            <div class="printing-split">
+              <div>
+                <h3 class="tree-group-heading"><span class="glyph-sky" aria-hidden="true">▸</span> 3d printing news</h3>
+                <ul id="printingNewsList" class="tree-list"></ul>
+              </div>
+              <div>
+                <h3 class="tree-group-heading"><span class="glyph-plum" aria-hidden="true">✦</span> instagram 3d printing trends</h3>
+                <div id="printingTrendsGrid" class="printing-trends-grid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 6: Green Tech -->
+        <section id="greentech" class="desk-section deferred-section" aria-labelledby="greenHeading">
+          <div class="zone-box zone-box-sage">
+            <div class="zone-legend">
+              <h2 id="greenHeading" class="zone-title"><span class="glyph-ok" aria-hidden="true">✓</span> green tech &amp; clean energy</h2>
+              <span class="zone-meta">APREN · Canary Media · Electrek · Carbon Brief</span>
+            </div>
+            <div id="greenTechGrid" class="editorial-four-col"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 7: Social Life & Events in Portugal -->
+        <section id="social-pt" class="desk-section deferred-section" aria-labelledby="socialPtHeading">
+          <div class="zone-box">
+            <div class="zone-legend">
+              <h2 id="socialPtHeading" class="zone-title"><span class="glyph-plum" aria-hidden="true">✦</span> social life &amp; events in portugal</h2>
+              <span class="zone-meta">Time Out · Ípsilon · Viral Agenda · NiT</span>
+            </div>
+
+            <div class="zone-toolbar">
+              <span class="zone-hint">region</span>
+              <fieldset class="tui-segmented" aria-label="Filter Portugal events by region">
+                <legend class="sr-only">Region</legend>
+                <label><input type="radio" name="ptCityFilter" value="all" checked><span>all</span></label>
+                <label><input type="radio" name="ptCityFilter" value="Lisboa"><span>lisboa</span></label>
+                <label><input type="radio" name="ptCityFilter" value="Porto"><span>porto</span></label>
+                <label><input type="radio" name="ptCityFilter" value="Centro"><span>centro</span></label>
+                <label><input type="radio" name="ptCityFilter" value="Algarve"><span>algarve</span></label>
+              </fieldset>
+            </div>
+
+            <div id="socialPtGrid" class="events-grid"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 8: Social Life & Events for Kids in Portugal -->
+        <section id="kids-pt" class="desk-section deferred-section" aria-labelledby="kidsPtHeading">
+          <div class="zone-box">
+            <div class="zone-legend">
+              <h2 id="kidsPtHeading" class="zone-title"><span class="glyph-warn" aria-hidden="true">✦</span> kids &amp; family events in portugal</h2>
+              <span class="zone-meta">Pumpkin.pt · Estrelas e Ouriços · Serralves · LU.CA</span>
+            </div>
+
+            <div class="zone-toolbar">
+              <span class="zone-hint">age range</span>
+              <fieldset class="tui-segmented" aria-label="Filter kids events by age group">
+                <legend class="sr-only">Age range</legend>
+                <label><input type="radio" name="kidsAgeFilter" value="all" checked><span>all ages</span></label>
+                <label><input type="radio" name="kidsAgeFilter" value="0-3"><span>0 to 3</span></label>
+                <label><input type="radio" name="kidsAgeFilter" value="4-8"><span>4 to 8</span></label>
+                <label><input type="radio" name="kidsAgeFilter" value="9-12"><span>9 to 12+</span></label>
+              </fieldset>
+            </div>
+
+            <div id="kidsPtGrid" class="events-grid"></div>
+          </div>
+        </section>
+
+        <!-- SECTION 9: Sports - SL Benfica Focus -->
+        <section id="sports-benfica" class="desk-section deferred-section" aria-labelledby="benficaHeading">
+          <div class="zone-box zone-box-benfica">
+            <div class="zone-legend">
+              <h2 id="benficaHeading" class="zone-title zone-title-benfica"><span class="glyph-fault" aria-hidden="true">★</span> sports · sl benfica desk</h2>
+              <span class="zone-meta">A Bola · Record · O Jogo · Zerozero · SL Benfica</span>
+            </div>
+
+            <div class="benfica-layout">
+              <aside class="match-center" aria-label="SL Benfica match center and league standings">
+                <div id="benficaMatchBox" class="match-summary"></div>
+                <div class="standings-wrap">
+                  <h3 class="tree-group-heading"><span class="glyph-fault" aria-hidden="true">▸</span> liga portugal top four</h3>
+                  <table class="tui-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Club</th>
+                        <th scope="col">P</th>
+                        <th scope="col">GD</th>
+                        <th scope="col">Pts</th>
+                      </tr>
+                    </thead>
+                    <tbody id="standingsBody"></tbody>
+                  </table>
+                </div>
+              </aside>
+
+              <div class="benfica-col">
+                <h3 class="tree-group-heading"><span class="glyph-fault" aria-hidden="true">▸</span> sl benfica &amp; modalidades</h3>
+                <ul id="benficaNewsList" class="tree-list"></ul>
+              </div>
+
+              <div class="benfica-col benfica-col-divided">
+                <h3 class="tree-group-heading"><span class="glyph-dim" aria-hidden="true">▸</span> wider sports briefs</h3>
+                <ul id="broaderSportsList" class="tree-list"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 4. Dotfiles TUI Keyboard Hint Footer -->
+      <footer class="tui-footer">
+        <div class="footer-keys">
+          <span><kbd>/</kbd> filter</span>
+          <span><kbd>t</kbd> theme</span>
+          <span><kbd>r</kbd> refresh</span>
+          <span><kbd>s</kbd> sources</span>
+          <span><kbd>1</kbd>..<kbd>9</kbd> jump desk</span>
+        </div>
+        <div class="footer-brand">
+          pulse · dotfiles tui · <span id="footerThemeName">everforest-dark</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Light-Dismiss Sources & Theme Settings Modal -->
+  <dialog id="settingsDialog" class="settings-dialog" closedby="any" aria-labelledby="settingsTitle">
+    <div class="dialog-header">
+      <h2 id="settingsTitle" class="dialog-title"><span class="glyph-active" aria-hidden="true">✦</span> pulse · sources &amp; theme</h2>
+      <button type="button" id="closeSettingsBtn" class="meta-btn" aria-label="Close settings">esc · close</button>
+    </div>
+
+    <div class="dialog-body">
+      <section class="dialog-group">
+        <h3 class="tree-group-heading">lab dashboard theme</h3>
+        <fieldset class="tui-segmented tui-segmented-full" aria-label="Theme selection">
+          <legend class="sr-only">Theme</legend>
+          <label><input type="radio" name="themePreference" value="everforest-dark" checked><span>everforest dark</span></label>
+          <label><input type="radio" name="themePreference" value="nord-dark"><span>nord dark</span></label>
+          <label><input type="radio" name="themePreference" value="everforest-light"><span>everforest light</span></label>
+        </fieldset>
+      </section>
+
+      <section class="dialog-group">
+        <h3 class="tree-group-heading">live rss sync</h3>
+        <label class="toggle-row">
+          <input type="checkbox" id="liveRssToggle">
+          <span>Fetch live RSS headlines via RSS-to-JSON bridge on refresh (falls back gracefully to curated snapshot when offline)</span>
+        </label>
+        <div class="select-row">
+          <label for="refreshIntervalSelect">auto-refresh cadence</label>
+          <select id="refreshIntervalSelect" class="tui-select">
+            <option value="5" selected>every 5m</option>
+            <option value="15">every 15m</option>
+            <option value="30">every 30m</option>
+            <option value="0">manual only</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="dialog-group">
+        <h3 class="tree-group-heading">configured rss outlets</h3>
+        <ul id="rssSourcesList" class="sources-checklist"></ul>
+      </section>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" id="applySettingsBtn" class="tui-btn-primary">save &amp; sync</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1599 @@
+/* ============================================================================
+   pulse · Personal Browser Start Page
+   Inspired by dotfiles Zen Installer TUI & grove-map Lab Dashboard
+   Zero CDN · Pure monospace · Hairline box-drawing frames · Installer rails
+   Themes: everforest-dark | nord-dark | everforest-light · WCAG AA >= 4.5:1
+   ============================================================================ */
+
+:root,
+html[data-theme="everforest-dark"] {
+  color-scheme: dark;
+  --bg-viewport: #1c222a;
+  --bg-frame: #1f252e;
+  --bg-surface: #252c36;
+  --bg-hover: #2b3440;
+  --bg-selected: rgba(167, 192, 128, 0.12);
+  --border: #3a444f;
+  --border-soft: #2e3741;
+  --border-strong: #53616e;
+  --rail: #3c4752;
+
+  --ink: #d8ccb4;
+  --ink-2: #c2cbbd;
+  --ink-muted: #9fafa7;
+  --ink-dim: #95a49d;
+
+  --sage: #a7c080;
+  --sage-hi: #c4da9f;
+  --aqua: #83c092;
+  --sky: #7fbbb3;
+  --amber: #dbbc7f;
+  --coral: #f29698;
+  --plum: #d699b6;
+
+  --sage-bg: rgba(167, 192, 128, 0.14);
+  --aqua-bg: rgba(131, 192, 146, 0.13);
+  --amber-bg: rgba(219, 188, 127, 0.14);
+  --coral-bg: rgba(242, 150, 152, 0.15);
+  --sky-bg: rgba(127, 187, 179, 0.14);
+  --backdrop: rgba(16, 20, 26, 0.72);
+  --btn-ink: #1b2229;
+
+  --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", "Fira Code", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --text-brand: 1.375rem;    /* 22px */
+  --text-title: 1.0625rem;   /* 17px */
+  --text-body: 0.875rem;     /* 14px */
+  --text-sm: 0.8125rem;      /* 13px strict floor */
+  --radius: 6px;
+  --radius-sm: 4px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  accent-color: var(--sage);
+  scrollbar-color: var(--border-strong) var(--bg-frame);
+}
+
+html[data-theme="nord-dark"] {
+  color-scheme: dark;
+  --bg-viewport: #1d222b;
+  --bg-frame: #222833;
+  --bg-surface: #28303d;
+  --bg-hover: #303948;
+  --bg-selected: rgba(136, 192, 208, 0.13);
+  --border: #3d4859;
+  --border-soft: #303948;
+  --border-strong: #58667c;
+  --rail: #404b5d;
+
+  --ink: #e5e9f0;
+  --ink-2: #c9d2e0;
+  --ink-muted: #a3b2c8;
+  --ink-dim: #98a7be;
+
+  --sage: #a3be8c;
+  --sage-hi: #bfd5ac;
+  --aqua: #8fbcbb;
+  --sky: #88c0d0;
+  --amber: #ebcb8b;
+  --coral: #f29aa4;
+  --plum: #c39ec0;
+
+  --sage-bg: rgba(163, 190, 140, 0.14);
+  --aqua-bg: rgba(143, 188, 187, 0.14);
+  --amber-bg: rgba(235, 203, 139, 0.14);
+  --coral-bg: rgba(242, 154, 164, 0.15);
+  --sky-bg: rgba(136, 192, 208, 0.14);
+  --backdrop: rgba(15, 19, 26, 0.74);
+  --btn-ink: #1a2029;
+}
+
+html[data-theme="everforest-light"] {
+  color-scheme: light;
+  --bg-viewport: #efebd8;
+  --bg-frame: #f7f3e3;
+  --bg-surface: #efe9d4;
+  --bg-hover: #e6dfc8;
+  --bg-selected: rgba(80, 108, 46, 0.12);
+  --border: #c5bea5;
+  --border-soft: #dad3bc;
+  --border-strong: #9f9880;
+  --rail: #c3bca3;
+
+  --ink: #384145;
+  --ink-2: #465155;
+  --ink-muted: #505c58;
+  --ink-dim: #55615d;
+
+  --sage: #506c2e;
+  --sage-hi: #64843c;
+  --aqua: #266b56;
+  --sky: #256175;
+  --amber: #855a10;
+  --coral: #ae373b;
+  --plum: #7d4065;
+
+  --sage-bg: rgba(80, 108, 46, 0.13);
+  --aqua-bg: rgba(38, 107, 86, 0.12);
+  --amber-bg: rgba(133, 90, 16, 0.13);
+  --coral-bg: rgba(174, 55, 59, 0.13);
+  --sky-bg: rgba(37, 97, 117, 0.13);
+  --backdrop: rgba(48, 54, 52, 0.42);
+  --btn-ink: #f7f3e3;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background: var(--bg-frame);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--sage-bg);
+  color: var(--ink);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+input {
+  caret-color: var(--aqua);
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 150ms var(--ease);
+}
+
+a:hover {
+  color: var(--aqua);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--aqua);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  background: var(--sage);
+  color: var(--btn-ink);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Glyphs */
+.glyph-ok { color: var(--sage); }
+.glyph-active { color: var(--aqua); }
+.glyph-sky { color: var(--sky); }
+.glyph-warn { color: var(--amber); }
+.glyph-fault { color: var(--coral); }
+.glyph-plum { color: var(--plum); }
+.glyph-dim { color: var(--ink-dim); }
+
+/* ── Outer Terminal Window Frame (Full-Bleed Centered Shell) ───────────── */
+.viewport-shell {
+  min-height: 100dvh;
+  padding: 0 clamp(8px, 1.5vw, 20px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.tui-frame {
+  width: min(1440px, 100%);
+  background: var(--bg-frame);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 1. Dotfiles Header & Signature Block Progress Bar ─────────────────── */
+.tui-header {
+  padding: 16px 22px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.brand-block {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.brand-block:hover {
+  color: var(--ink);
+}
+
+.brand-sigil {
+  color: var(--aqua);
+  font-size: 1rem;
+  line-height: 1;
+  user-select: none;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: var(--text-brand);
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.brand-sub {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  flex-wrap: wrap;
+}
+
+.meta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-muted);
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
+  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+.meta-btn:hover {
+  color: var(--ink);
+  background: var(--bg-hover);
+}
+
+.sync-pill {
+  color: var(--aqua);
+}
+
+.meta-sep {
+  color: var(--ink-dim);
+  user-select: none;
+}
+
+/* Signature Dotfiles Progress Bar (10px block fill over 1px hairline) */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.progress-track {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  min-width: 100px;
+}
+
+.progress-track::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--border);
+  transform: translateY(-50%);
+}
+
+.progress-fill {
+  position: relative;
+  height: 10px;
+  background: linear-gradient(
+    90deg,
+    var(--sage) 0%,
+    var(--sage) 30%,
+    var(--sage-hi) 42%,
+    var(--sage) 56%,
+    var(--sage) 100%
+  );
+  transition: width 320ms var(--ease), background-color 220ms var(--ease);
+}
+
+.progress-fill.is-syncing {
+  background: var(--aqua);
+}
+
+.progress-stats {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.progress-stats strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tui-rule {
+  height: 1px;
+  background: var(--border-soft);
+  margin: 0 22px;
+}
+
+/* ── 2. Flat Typographic Telemetry Strip ───────────────────────────────── */
+.telemetry-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0 22px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.metric-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 10px 0;
+  min-width: 0;
+  transition: background-color 150ms var(--ease);
+}
+
+.metric-cell:not(:first-child) {
+  padding-left: 12px;
+  border-left: 1px solid var(--border-soft);
+}
+
+.metric-cell:hover {
+  background: var(--bg-hover);
+  color: inherit;
+}
+
+.metric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.metric-val-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.metric-val {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--text-body);
+}
+
+.metric-cell.is-fault .metric-val,
+.metric-cell.is-benfica .metric-val {
+  color: var(--coral);
+}
+
+.metric-unit {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.metric-spark {
+  color: var(--aqua);
+  letter-spacing: -0.04em;
+  font-size: var(--text-sm);
+}
+
+.metric-sub {
+  color: var(--ink-dim);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 3. Sticky TUI Navigation Tabs & Quick Filter ──────────────────────── */
+.tui-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--bg-frame);
+  border-bottom: 1px solid var(--border-soft);
+  padding: 8px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.tui-tablist {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tui-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.tui-tab {
+  position: relative;
+  padding: 4px 0 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: color 150ms var(--ease);
+}
+
+.tui-tab:hover {
+  color: var(--ink);
+}
+
+.tui-tab[aria-current="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tui-tab[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 2px solid var(--sage);
+}
+
+.tui-tab-benfica:hover,
+.tui-tab-benfica[aria-current="true"] {
+  color: var(--coral);
+}
+
+.tui-tab-benfica[aria-current="true"]::after {
+  border-bottom-color: var(--coral);
+}
+
+.quick-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 20rem;
+  min-width: 14rem;
+}
+
+.search-prompt {
+  position: absolute;
+  left: 9px;
+  color: var(--sage);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.quick-search input {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  padding: 4px 42px 4px 24px;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+.quick-search input::placeholder {
+  color: var(--ink-dim);
+}
+
+.quick-search input:focus {
+  border-color: var(--aqua);
+  background: var(--bg-frame);
+}
+
+.clear-search {
+  position: absolute;
+  right: 7px;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  padding: 1px 4px;
+}
+
+.clear-search:hover {
+  color: var(--ink);
+}
+
+/* ── Main TUI Workspace Body ───────────────────────────────────────────── */
+.tui-body {
+  padding: 12px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.search-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--aqua-bg);
+  border: 1px solid var(--aqua);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.search-banner p {
+  margin: 0;
+  color: var(--ink);
+}
+
+.search-banner a {
+  color: var(--aqua);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.desk-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 12px;
+}
+
+.deferred-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 480px;
+}
+
+/* ── Signature Hairline Zone Box (Terminal Box-Drawing Fieldset) ───────── */
+.zone-box {
+  position: relative;
+  background: var(--bg-frame);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px 14px;
+  min-width: 0;
+}
+
+.zone-box-sage {
+  border-color: var(--sage);
+}
+
+.zone-box-benfica {
+  border-color: var(--coral);
+}
+
+.zone-legend {
+  position: absolute;
+  top: -11px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.zone-title {
+  margin: 0;
+  pointer-events: auto;
+  background: var(--bg-frame);
+  padding: 0 7px;
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zone-title-benfica {
+  color: var(--coral);
+}
+
+.zone-meta {
+  background: var(--bg-frame);
+  padding: 0 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zone-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.zone-hint {
+  font-size: var(--text-sm);
+  color: var(--ink-dim);
+}
+
+/* Connected TUI Segmented Control */
+.tui-segmented {
+  display: inline-flex;
+  margin: 0;
+  padding: 2px;
+  gap: 2px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.tui-segmented-full {
+  width: 100%;
+}
+
+.tui-segmented-full label {
+  flex: 1;
+  text-align: center;
+}
+
+.tui-segmented label {
+  position: relative;
+  cursor: pointer;
+}
+
+.tui-segmented input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.tui-segmented span {
+  display: block;
+  padding: 3px 10px;
+  border-radius: 3px;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.tui-segmented input:checked + span {
+  background: var(--bg-selected);
+  color: var(--sage);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--sage);
+}
+
+html[data-theme="everforest-light"] .tui-segmented input:checked + span {
+  background: var(--bg-frame);
+  color: var(--sage);
+}
+
+.tui-segmented input:focus-visible + span {
+  outline: 2px solid var(--aqua);
+  outline-offset: 1px;
+}
+
+/* ── Front Page: World (Left) | Portugal (Right) ───────────────────────── */
+.frontpage-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.feed-column {
+  container-type: inline-size;
+}
+
+.lead-story {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+@container (min-width: 540px) {
+  .lead-story {
+    grid-template-columns: 1fr 1.08fr;
+    gap: 14px;
+    align-items: start;
+  }
+}
+
+.lead-image-wrap {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  aspect-ratio: 16 / 9;
+}
+
+.lead-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 220ms var(--ease);
+}
+
+.lead-story:hover .lead-image-wrap img {
+  transform: scale(1.02);
+}
+
+.lead-headline {
+  margin: 0 0 6px;
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.32;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.story-summary {
+  margin: 0 0 6px;
+  font-size: var(--text-body);
+  color: var(--ink-2);
+  max-width: 65ch;
+  text-wrap: pretty;
+}
+
+.story-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-dim);
+}
+
+.source-name {
+  color: var(--sage);
+  font-weight: 600;
+}
+
+/* ── Dotfiles Installer Tree List (Vertical --rail Connector) ──────────── */
+.tree-group-heading {
+  margin: 0 0 10px;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tree-list {
+  list-style: none;
+  margin: 0 0 0 6px;
+  padding: 0 0 0 14px;
+  border-left: 1px solid var(--rail);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tree-item {
+  position: relative;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  transition: background-color 140ms var(--ease);
+}
+
+.tree-item::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 15px;
+  width: 10px;
+  height: 1px;
+  background: var(--rail);
+}
+
+.tree-item:hover {
+  background: var(--bg-hover);
+}
+
+.story-title {
+  margin: 0 0 4px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.story-title a:hover,
+.lead-headline a:hover,
+.trend-topic:hover,
+.repo-name:hover {
+  text-decoration: underline;
+}
+
+.tree-item .story-summary {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+/* ── X.com & Instagram Social Pulse (Flat TUI Cells, Zero Nested Cards) ── */
+.trends-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 18px;
+}
+
+.trend-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 6px;
+  border-top: 1px solid var(--border-soft);
+  transition: background-color 140ms var(--ease);
+}
+
+.trend-item:hover {
+  background: var(--bg-hover);
+}
+
+.trend-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trend-topic {
+  font-weight: 700;
+  font-size: var(--text-body);
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.trend-volume {
+  font-size: var(--text-sm);
+  color: var(--aqua);
+  white-space: nowrap;
+}
+
+.trend-context {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+.trend-platform {
+  font-size: var(--text-sm);
+  color: var(--sky);
+  font-weight: 600;
+}
+
+/* ── AI, Google AI, Repos & Tutorials ──────────────────────────────────── */
+.ai-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.ai-grid.is-filtered {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 58rem;
+}
+
+.ai-col {
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.ai-col-google {
+  border-top: 2px solid var(--aqua);
+}
+
+.repo-name {
+  display: block;
+  font-weight: 700;
+  font-size: var(--text-body);
+  color: var(--sky);
+  margin-bottom: 2px;
+}
+
+.repo-metric {
+  font-size: var(--text-sm);
+  color: var(--sage);
+  margin-bottom: 4px;
+}
+
+/* ── Networking & DDI (Flat Telemetry Strip + Flat Editorial Grid) ─────── */
+.ddi-pulse-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 14px;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.ddi-pulse-strip > div {
+  min-width: 0;
+  padding: 9px 12px 9px 0;
+}
+
+.ddi-pulse-strip > div:not(:first-child) {
+  padding-left: 12px;
+  border-left: 1px solid var(--border-soft);
+}
+
+.ddi-pulse-strip dt {
+  font-size: var(--text-sm);
+  color: var(--ink-dim);
+  margin-bottom: 2px;
+}
+
+.ddi-pulse-strip dd {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--sky);
+}
+
+.editorial-three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 18px;
+}
+
+.editorial-four-col {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.editorial-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 6px;
+  border-top: 1px solid var(--border-soft);
+  transition: background-color 140ms var(--ease);
+}
+
+.editorial-cell:hover {
+  background: var(--bg-hover);
+}
+
+.editorial-cell .story-summary {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+/* ── Cybersecurity & CVE Table ─────────────────────────────────────────── */
+.cyber-split {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.two-col-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.printing-split {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.printing-trends-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.tui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.tui-table th,
+.tui-table td {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: middle;
+}
+
+.tui-table th {
+  color: var(--ink-dim);
+  font-weight: 600;
+}
+
+.tui-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.sev-cell {
+  display: inline-block;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: var(--text-sm);
+}
+
+.sev-critical {
+  background: var(--coral-bg);
+  color: var(--coral);
+}
+
+.sev-high {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.sev-medium {
+  background: var(--sky-bg);
+  color: var(--sky);
+}
+
+/* ── Portugal Social & Kids Events (Flat TUI Cells) ────────────────────── */
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 18px;
+}
+
+.event-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 6px;
+  border-top: 1px solid var(--border-soft);
+  transition: background-color 140ms var(--ease);
+}
+
+.event-entry:hover {
+  background: var(--bg-hover);
+}
+
+.event-when {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.event-entry .story-summary {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.event-venue {
+  font-size: var(--text-sm);
+  color: var(--ink-dim);
+  text-wrap: pretty;
+}
+
+/* ── Sports · SL Benfica Desk ──────────────────────────────────────────── */
+.benfica-layout {
+  display: grid;
+  grid-template-columns: 0.95fr 1.3fr 0.85fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.match-center {
+  padding-right: 16px;
+  border-right: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.match-block {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.match-block:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.match-comp {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--coral);
+  margin-bottom: 3px;
+}
+
+.match-scoreline {
+  font-size: var(--text-title);
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 3px;
+}
+
+.match-detail {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+.benfica-col-divided {
+  padding-left: 16px;
+  border-left: 1px solid var(--border-soft);
+}
+
+.tui-table .is-benfica {
+  background: var(--coral-bg);
+  font-weight: 700;
+}
+
+.tui-table .is-benfica td:nth-child(2) {
+  color: var(--coral);
+}
+
+/* ── 4. TUI Keyboard Hint Footer ───────────────────────────────────────── */
+.tui-footer {
+  padding: 10px 22px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-size: var(--text-sm);
+  color: var(--ink-dim);
+}
+
+.footer-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+kbd {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink);
+}
+
+/* ── Light-Dismiss Sources & Theme Modal ───────────────────────────────── */
+.settings-dialog {
+  width: min(92vw, 36rem);
+  max-height: 85dvh;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-frame);
+  color: var(--ink);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.36);
+}
+
+.settings-dialog::backdrop {
+  background: var(--backdrop);
+  backdrop-filter: blur(3px);
+}
+
+.dialog-header,
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.dialog-footer {
+  border-bottom: 0;
+  border-top: 1px solid var(--border-soft);
+  justify-content: flex-end;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dialog-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  max-height: 60dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.toggle-row input {
+  margin-top: 3px;
+  accent-color: var(--sage);
+}
+
+.select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.tui-select {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  padding: 4px 10px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.sources-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+
+.sources-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.sources-checklist input {
+  accent-color: var(--sage);
+}
+
+.tui-btn-primary {
+  background: var(--sage);
+  color: var(--btn-ink);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  transition: background-color 150ms var(--ease);
+}
+
+.tui-btn-primary:hover {
+  background: var(--sage-hi);
+}
+
+.empty-state {
+  margin: 0;
+  padding: 8px 4px;
+  color: var(--ink-dim);
+  font-size: var(--text-sm);
+}
+
+/* ── Responsive Breakpoints ────────────────────────────────────────────── */
+@media (max-width: 1180px) {
+  .telemetry-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .metric-cell:nth-child(4) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .metric-cell:nth-child(n + 4) {
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .ai-grid,
+  .editorial-four-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .benfica-layout {
+    grid-template-columns: 1fr 1.15fr;
+  }
+
+  .benfica-col-divided {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    border-left: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+  }
+}
+
+@media (max-width: 960px) {
+  .tui-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .quick-search {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .frontpage-split,
+  .cyber-split,
+  .two-col-split,
+  .printing-split,
+  .benfica-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .match-center {
+    padding-right: 0;
+    border-right: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .ddi-pulse-strip > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .ddi-pulse-strip > div:nth-child(n + 3) {
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .trends-grid,
+  .editorial-three-col,
+  .events-grid,
+  .ddi-pulse-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .viewport-shell {
+    padding: 0;
+  }
+
+  .tui-frame {
+    border-radius: 0;
+    border-inline: 0;
+  }
+
+  .tui-header,
+  .tui-toolbar,
+  .tui-body,
+  .tui-footer {
+    padding-inline: 14px;
+  }
+
+  .tui-rule,
+  .telemetry-strip {
+    margin-inline: 14px;
+  }
+
+  .brand-sub,
+  .zone-meta,
+  #liveDate,
+  .meta-sep-date,
+  .meta-sep-clock {
+    display: none;
+  }
+
+  .header-meta {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  #liveClock {
+    display: none;
+  }
+
+  .ddi-pulse-strip > div:not(:first-child) {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .telemetry-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metric-cell {
+    padding: 8px 8px 8px 0;
+  }
+
+  .metric-cell:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .metric-cell:nth-child(even) {
+    padding-left: 10px;
+    border-left: 1px solid var(--border-soft);
+  }
+
+  .metric-cell:nth-child(n + 3) {
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .progress-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  .trends-grid,
+  .printing-trends-grid,
+  .ai-grid,
+  .editorial-three-col,
+  .editorial-four-col,
+  .events-grid,
+  .ddi-pulse-strip,
+  .sources-checklist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tui-segmented {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
