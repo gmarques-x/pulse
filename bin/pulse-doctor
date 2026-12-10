@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Health check hook for Pulse (invoked standalone or by dotfiles dots-doctor).
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")")" && pwd)"
+REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+PORT="${PULSE_PORT:-8765}"
+PLIST="$HOME/Library/LaunchAgents/com.gmarques.pulse.plist"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+if [ -f "$PLIST" ] && [ -z "${PULSE_PORT:-}" ]; then
+  plist_port="$(/usr/libexec/PlistBuddy -c 'Print :EnvironmentVariables:PULSE_PORT' "$PLIST" 2>/dev/null || true)"
+  [ -n "$plist_port" ] && PORT="$plist_port"
+fi
+
+URL="http://127.0.0.1:${PORT}/"
+
+G=$'\033[32m' Y=$'\033[33m' R=$'\033[31m' B=$'\033[1m' N=$'\033[0m'
+[ -t 1 ] || { G=''; Y=''; R=''; B=''; N=''; }
+
+OK=0; WARN=0; FAIL=0
+ok()   { OK=$((OK+1));   printf '  %s✓%s %s\n' "$G" "$N" "$*"; }
+warn() { WARN=$((WARN+1)); printf '  %s!%s %s\n' "$Y" "$N" "$*"; }
+fail() { FAIL=$((FAIL+1)); printf '  %s✗%s %s\n' "$R" "$N" "$*"; }
+
+printf '\n%spulse%s\n' "$B" "$N"
+
+if [ -f "$REPO_DIR/index.html" ] && [ -f "$REPO_DIR/app.js" ] && [ -f "$REPO_DIR/bin/pulse-server.py" ]; then
+  ok "Core files present ($REPO_DIR)"
+else
+  fail "Missing core Pulse files in $REPO_DIR"
+fi
+
+if [ -f "$PLIST" ]; then
+  run_at_load="$(/usr/libexec/PlistBuddy -c 'Print :RunAtLoad' "$PLIST" 2>/dev/null || true)"
+  disabled_state="$(launchctl print-disabled "gui/$(id -u)" 2>/dev/null | grep -F "\"com.gmarques.pulse\"" || true)"
+  if [ "$run_at_load" = "true" ] && ! printf '%s' "$disabled_state" | grep -q 'disabled'; then
+    ok "LaunchAgent installed & auto-starts at login (com.gmarques.pulse)"
+  else
+    warn "LaunchAgent present but auto-start may be disabled (run: $REPO_DIR/install.sh)"
+  fi
+else
+  warn "LaunchAgent not installed (run: $REPO_DIR/install.sh)"
+fi
+
+if health="$(curl -fsS --max-time 2 "http://127.0.0.1:${PORT}/api/health" 2>/dev/null)"; then
+  ok "Local server healthy on $URL ($health)"
+else
+  warn "Local server not responding on http://127.0.0.1:${PORT}/api/health"
+fi
+
+chrome_hp="$(defaults read com.google.Chrome HomepageLocation 2>/dev/null || true)"
+if [ "$chrome_hp" = "$URL" ] || [ "$chrome_hp" = "http://127.0.0.1:${PORT}" ]; then
+  ok "Chrome HomepageLocation configured ($chrome_hp)"
+elif [ -n "$chrome_hp" ]; then
+  warn "Chrome HomepageLocation points elsewhere ($chrome_hp)"
+else
+  warn "Chrome HomepageLocation not set via defaults (run: $REPO_DIR/install.sh)"
+fi
+
+if [ -L "$CONFIG_HOME/dotfiles/theme.d/pulse-theme" ] && [ -L "$CONFIG_HOME/dotfiles/doctor.d/pulse" ]; then
+  ok "dotfiles theme.d and doctor.d hooks linked"
+else
+  warn "dotfiles hooks not linked (run: $REPO_DIR/install.sh)"
+fi
+
+printf '  pulse summary: %d ok · %d warn · %d fail\n' "$OK" "$WARN" "$FAIL"
+[ "$FAIL" -eq 0 ]

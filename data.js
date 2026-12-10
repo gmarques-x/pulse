@@ -14,7 +14,7 @@ export const EDITION_META = {
 
 export const RSS_FEEDS = [
   { id: "bbc-world", section: "world", name: "BBC World", url: "https://feeds.bbci.co.uk/news/world/rss.xml", enabled: true },
-  { id: "reuters-world", section: "world", name: "Reuters World", url: "https://feeds.reuters.com/Reuters/worldNews", enabled: true },
+  { id: "guardian-world", section: "world", name: "The Guardian", url: "https://www.theguardian.com/world/rss", enabled: true },
   { id: "publico", section: "portugal", name: "Público", url: "https://feeds.feedburner.com/PublicoRSS", enabled: true },
   { id: "observador", section: "portugal", name: "Observador", url: "https://observador.pt/feed/", enabled: true },
   { id: "eco-pt", section: "portugal", name: "ECO Economia", url: "https://eco.sapo.pt/feed/", enabled: true },
@@ -23,14 +23,18 @@ export const RSS_FEEDS = [
   { id: "cloudflare", section: "networking", name: "Cloudflare Blog", url: "https://blog.cloudflare.com/rss/", enabled: true },
   { id: "apnic", section: "networking", name: "APNIC Blog", url: "https://blog.apnic.net/feed/", enabled: true },
   { id: "krebs", section: "cybersecurity", name: "Krebs on Security", url: "https://krebsonsecurity.com/feed/", enabled: true },
-  { id: "bleeping", section: "cybersecurity", name: "BleepingComputer", url: "https://www.bleepingcomputer.com/feed/", enabled: true },
+  { id: "thehackernews", section: "cybersecurity", name: "The Hacker News", url: "https://feeds.feedburner.com/TheHackersNews", enabled: true },
+  { id: "tomshardware", section: "gadgets", name: "Tom's Hardware", url: "https://www.tomshardware.com/feeds/all", enabled: true },
   { id: "rpi-news", section: "hardware", name: "Raspberry Pi News", url: "https://www.raspberrypi.com/news/feed/", enabled: true },
   { id: "hackaday", section: "hardware", name: "Hackaday", url: "https://hackaday.com/blog/feed/", enabled: true },
-  { id: "all3dp", section: "printing3d", name: "All3DP", url: "https://all3dp.com/feed/", enabled: true },
+  { id: "3dpi", section: "printing3d", name: "3D Printing Industry", url: "https://3dprintingindustry.com/feed/", enabled: true },
   { id: "prusa-blog", section: "printing3d", name: "Prusa Blog", url: "https://blog.prusa3d.com/feed/", enabled: true },
   { id: "canary-media", section: "greentech", name: "Canary Media", url: "https://www.canarymedia.com/rss.rss", enabled: true },
   { id: "electrek", section: "greentech", name: "Electrek", url: "https://electrek.co/feed/", enabled: true },
-  { id: "abola", section: "sports", name: "A Bola", url: "https://www.abola.pt/rss", enabled: true }
+  { id: "pt-events", section: "social-pt", name: "Eventos PT", url: "https://news.google.com/rss/search?q=(Lisboa+OR+Porto)+(concerto+OR+exposi%C3%A7%C3%A3o+OR+festival+OR+fim-de-semana)&hl=pt-PT&gl=PT&ceid=PT:pt-150", enabled: true },
+  { id: "pumpkin-pt", section: "kids-pt", name: "Pumpkin.pt", url: "https://pumpkin.pt/feed/", enabled: true },
+  { id: "benfica-news", section: "benfica", name: "SL Benfica Live", url: "https://news.google.com/rss/search?q=%22SL+Benfica%22+OR+Benfica&hl=pt-PT&gl=PT&ceid=PT:pt-150", enabled: true },
+  { id: "maisfutebol", section: "sports", name: "Maisfutebol", url: "https://maisfutebol.iol.pt/rss", enabled: true }
 ];
 
 export const INITIAL_DATA = {

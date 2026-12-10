@@ -2,6 +2,7 @@ import { EDITION_META, INITIAL_DATA, RSS_FEEDS } from "./data.js";
 
 const STORAGE_KEYS = {
   theme: "pulse-tui-theme",
+  themeUpdatedAt: "pulse-tui-theme-updated-at",
   liveRss: "pulse-live-rss",
   refreshMinutes: "pulse-refresh-minutes",
   disabledFeeds: "pulse-disabled-feeds"
@@ -29,12 +30,13 @@ const SECTION_SHORTCUTS = [
 
 const state = {
   data: structuredClone(INITIAL_DATA),
+  weather: structuredClone(EDITION_META.weather),
   searchQuery: "",
   socialFilter: "all",
   aiFilter: "all",
   ptCityFilter: "all",
   kidsAgeFilter: "all",
-  liveRss: readStorage(STORAGE_KEYS.liveRss) === "true",
+  liveRss: readStorage(STORAGE_KEYS.liveRss) !== "false",
   refreshMinutes: Number(readStorage(STORAGE_KEYS.refreshMinutes) ?? EDITION_META.defaultRefreshMinutes),
   disabledFeeds: new Set(readJsonStorage(STORAGE_KEYS.disabledFeeds, [])),
   lastUpdated: new Date(),
@@ -94,7 +96,25 @@ const els = {
   broaderSportsList: document.getElementById("broaderSportsList"),
   liveRssToggle: document.getElementById("liveRssToggle"),
   refreshIntervalSelect: document.getElementById("refreshIntervalSelect"),
-  rssSourcesList: document.getElementById("rssSourcesList")
+  rssSourcesList: document.getElementById("rssSourcesList"),
+  metricWorldVal: document.getElementById("metricWorldVal"),
+  metricWorldUnit: document.getElementById("metricWorldUnit"),
+  metricWorldSub: document.getElementById("metricWorldSub"),
+  metricTrendsVal: document.getElementById("metricTrendsVal"),
+  metricTrendsUnit: document.getElementById("metricTrendsUnit"),
+  metricTrendsSub: document.getElementById("metricTrendsSub"),
+  metricAiVal: document.getElementById("metricAiVal"),
+  metricAiUnit: document.getElementById("metricAiUnit"),
+  metricAiSub: document.getElementById("metricAiSub"),
+  metricNetVal: document.getElementById("metricNetVal"),
+  metricNetUnit: document.getElementById("metricNetUnit"),
+  metricNetSub: document.getElementById("metricNetSub"),
+  metricCyberVal: document.getElementById("metricCyberVal"),
+  metricCyberUnit: document.getElementById("metricCyberUnit"),
+  metricCyberSub: document.getElementById("metricCyberSub"),
+  metricBenficaVal: document.getElementById("metricBenficaVal"),
+  metricBenficaUnit: document.getElementById("metricBenficaUnit"),
+  metricBenficaSub: document.getElementById("metricBenficaSub")
 };
 
 function readStorage(key) {
@@ -171,11 +191,29 @@ function getCurrentTheme() {
   return THEMES.some((t) => t.id === current) ? current : "everforest-dark";
 }
 
-function applyTheme(themeId) {
+function applyTheme(themeId, { updatedAt = Date.now() } = {}) {
   const match = THEMES.find((t) => t.id === themeId) || THEMES[0];
   document.documentElement.dataset.theme = match.id;
   writeStorage(STORAGE_KEYS.theme, match.id);
+  writeStorage(STORAGE_KEYS.themeUpdatedAt, String(updatedAt));
   syncThemeUI(match);
+}
+
+async function syncDotfilesTheme() {
+  if (new URLSearchParams(location.search).get("theme")) return;
+  try {
+    const res = await fetch("./api/theme", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || !THEMES.some((t) => t.id === data.theme)) return;
+    const incomingAt = Number(data.updatedAt || 0);
+    const localAt = Number(readStorage(STORAGE_KEYS.themeUpdatedAt) || 0);
+    if (incomingAt > localAt) {
+      applyTheme(data.theme, { updatedAt: incomingAt });
+    }
+  } catch {
+    // Plain static hosting without /api/theme — ignore silently
+  }
 }
 
 function syncThemeUI(themeObj) {
@@ -241,6 +279,11 @@ function renderLeadStory(container, story) {
     img.alt = story.imageAlt || story.title;
     img.loading = "eager";
     img.decoding = "async";
+    if (story.fallbackImage && story.fallbackImage !== story.image) {
+      img.addEventListener("error", () => {
+        if (img.src !== story.fallbackImage) img.src = story.fallbackImage;
+      }, { once: true });
+    }
     imgLink.appendChild(img);
     article.appendChild(imgLink);
   }
@@ -572,7 +615,68 @@ function renderSportsBenfica() {
   return count;
 }
 
+function renderTelemetryStrip() {
+  const worldCount = 1 + (state.data.world.stories?.length || 0);
+  const ptCount = 1 + (state.data.portugal.stories?.length || 0);
+  const freshestLead = Math.min(
+    state.data.world.lead?.minutesAgo ?? 999,
+    state.data.portugal.lead?.minutesAgo ?? 999
+  );
+  if (els.metricWorldVal) els.metricWorldVal.textContent = `${worldCount + ptCount} leads`;
+  if (els.metricWorldUnit) els.metricWorldUnit.textContent = formatMinutesAgo(freshestLead);
+  if (els.metricWorldSub) {
+    const sources = [state.data.world.lead?.source, state.data.portugal.lead?.source].filter(Boolean);
+    els.metricWorldSub.textContent = sources.length ? `${sources.join(" · ")} · live` : "BBC · Guardian · Público · ECO";
+  }
+
+  const trends = state.data.socialTrends || [];
+  if (els.metricTrendsVal) els.metricTrendsVal.textContent = `${trends.length} trends`;
+  if (els.metricTrendsUnit) els.metricTrendsUnit.textContent = trends[0]?.volume?.split(" ")[0] || "PT";
+  if (els.metricTrendsSub) {
+    els.metricTrendsSub.textContent = trends.slice(0, 2).map((t) => t.topic).join(" · ") || "Portugal Trends";
+  }
+
+  const repos = state.data.ai.toolsAndRepos || [];
+  if (els.metricAiVal) els.metricAiVal.textContent = repos[0]?.metric || `${repos.length} repos`;
+  if (els.metricAiUnit) els.metricAiUnit.textContent = `${repos.length} repos`;
+  if (els.metricAiSub) {
+    els.metricAiSub.textContent = repos[0]?.name ? `${repos[0].name} · Google AI` : "Google AI · Ars · GitHub";
+  }
+
+  const netStories = state.data.networking.stories || [];
+  if (els.metricNetVal) els.metricNetVal.textContent = `${netStories.length} briefs`;
+  if (els.metricNetUnit) {
+    els.metricNetUnit.textContent = netStories[0] ? formatMinutesAgo(netStories[0].minutesAgo) : "live";
+  }
+  if (els.metricNetSub) els.metricNetSub.textContent = "Cloudflare · APNIC · BGP RPKI";
+
+  const cves = state.data.cybersecurity.advisories || [];
+  const criticalCount = cves.filter((c) => c.severity === "Critical").length;
+  if (els.metricCyberVal) {
+    els.metricCyberVal.textContent = criticalCount > 0 ? `${criticalCount} critical` : `${cves.length} KEV`;
+  }
+  if (els.metricCyberUnit) els.metricCyberUnit.textContent = `${cves.length} CVEs`;
+  if (els.metricCyberSub) {
+    els.metricCyberSub.textContent = cves[0]?.cve ? `${cves[0].cve} · CISA KEV` : "CISA KEV · Krebs · THN";
+  }
+
+  const { standings = [], nextMatch } = state.data.sports.benficaMatch || {};
+  const benficaRow = standings.find((r) => r.highlight) || standings[0];
+  if (els.metricBenficaVal && benficaRow) {
+    els.metricBenficaVal.textContent = `#${benficaRow.pos} · ${benficaRow.pts} pts`;
+  }
+  if (els.metricBenficaUnit && nextMatch) {
+    els.metricBenficaUnit.textContent = nextMatch.shortTime || nextMatch.kickoff?.split("·")[1]?.trim()?.split(" ")[0] || "next";
+  }
+  if (els.metricBenficaSub && nextMatch) {
+    const opp = nextMatch.opponent || nextMatch.fixture?.replace(/^SL Benfica vs\s*/i, "") || nextMatch.fixture;
+    const compShort = (nextMatch.competition || "").replace(/^UEFA\s+/i, "").replace(/^Portuguese\s+/i, "");
+    els.metricBenficaSub.textContent = `vs ${opp} · ${nextMatch.isToday ? "tonight" : compShort}`.slice(0, 34);
+  }
+}
+
 function renderAll() {
+  renderTelemetryStrip();
   let totalMatches = 0;
   totalMatches += renderLeadStory(els.worldLeadContainer, state.data.world.lead);
   totalMatches += renderStoryList(els.worldList, state.data.world.stories);
@@ -622,7 +726,7 @@ function updateClock() {
 
   els.liveClock.textContent = `${timeFmt.format(now)} WET`;
   els.liveDate.textContent = dateFmt.format(now);
-  els.weatherSummary.textContent = `· Lisboa & Global News Desk · ${EDITION_META.weather.tempC}°C ${EDITION_META.weather.condition}`;
+  els.weatherSummary.textContent = `· Lisboa & Global News Desk · ${state.weather.tempC}°C ${state.weather.condition}`;
 
   const updatedFmt = new Intl.DateTimeFormat("pt-PT", {
     hour: "2-digit",
@@ -631,35 +735,90 @@ function updateClock() {
   els.lastUpdatedTime.textContent = updatedFmt.format(state.lastUpdated);
 }
 
-/* ── Live RSS Sync via public RSS-to-JSON bridge with graceful fallback ── */
-function stripHtml(raw) {
-  const tmp = document.createElement("div");
-  tmp.innerHTML = raw || "";
-  return (tmp.textContent || "").replace(/\s+/g, " ").trim().slice(0, 170);
+/* ── Live Sync via local Pulse server (/api/live) with graceful offline fallback ── */
+function minutesSinceTimestamp(tsMs) {
+  const num = Number(tsMs);
+  if (!Number.isFinite(num) || num <= 0) return 15;
+  return Math.max(1, Math.round((Date.now() - num) / 60000));
 }
 
-function minutesSincePubDate(pubDateStr) {
-  const parsed = Date.parse(pubDateStr);
-  if (Number.isNaN(parsed)) return 15;
-  return Math.max(1, Math.round((Date.now() - parsed) / 60000));
+function normalizeLiveItem(item, fallbackSource) {
+  return {
+    title: item.title || "Untitled story",
+    summary: item.summary || "",
+    source: item.source || fallbackSource,
+    minutesAgo: minutesSinceTimestamp(item.publishedAt),
+    publishedAt: Number(item.publishedAt || 0),
+    url: item.url || "#",
+    image: item.image || null
+  };
 }
 
-async function fetchSingleFeed(feed) {
-  const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 6500);
+function detectPtCity(text) {
+  const lower = (text || "").toLowerCase();
+  if (lower.includes("porto") || lower.includes("matosinhos") || lower.includes("gaia") || lower.includes("braga")) return "Porto";
+  if (lower.includes("algarve") || lower.includes("faro") || lower.includes("lagos") || lower.includes("tavira") || lower.includes("portim")) return "Algarve";
+  if (lower.includes("coimbra") || lower.includes("aveiro") || lower.includes("leiria") || lower.includes("viseu")) return "Centro";
+  return "Lisboa";
+}
+
+function detectAgeGroup(text) {
+  const lower = (text || "").toLowerCase();
+  if (lower.includes("bebé") || lower.includes("bebe") || lower.includes("0-3") || lower.includes("creche")) {
+    return { ageGroup: "0-3", ageLabel: "Ages 0 to 3" };
+  }
+  if (lower.includes("teen") || lower.includes("jovens") || lower.includes("10") || lower.includes("12") || lower.includes("robót")) {
+    return { ageGroup: "9-12", ageLabel: "Ages 8 to 12" };
+  }
+  return { ageGroup: "4-8", ageLabel: "Family · All ages" };
+}
+
+function formatEventWhen(tsMs) {
+  const date = new Date(Number(tsMs) || Date.now());
   try {
-    const res = await fetch(endpoint, { signal: controller.signal });
+    return new Intl.DateTimeFormat("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Europe/Lisbon"
+    }).format(date);
+  } catch {
+    return "Today";
+  }
+}
+
+function mergeSectionItems(feedsMap, sectionIds, limit = 6) {
+  const merged = [];
+  const seen = new Set();
+  for (const id of sectionIds) {
+    if (state.disabledFeeds.has(id)) continue;
+    const rawItems = feedsMap[id];
+    if (!Array.isArray(rawItems)) continue;
+    const feedMeta = RSS_FEEDS.find((f) => f.id === id);
+    for (const raw of rawItems) {
+      const item = normalizeLiveItem(raw, feedMeta ? feedMeta.name : id);
+      const key = item.title.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(item);
+    }
+  }
+  merged.sort((a, b) => b.publishedAt - a.publishedAt);
+  return merged.slice(0, limit);
+}
+
+async function fetchLocalLiveSnapshot(force = false) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const endpoint = force ? "./api/live?refresh=1" : "./api/live";
+    const res = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
     if (!res.ok) return null;
     const json = await res.json();
-    if (json.status !== "ok" || !Array.isArray(json.items)) return null;
-    return json.items.slice(0, 4).map((item) => ({
-      title: item.title || "Untitled story",
-      summary: stripHtml(item.description),
-      source: feed.name,
-      minutesAgo: minutesSincePubDate(item.pubDate),
-      url: item.link || feed.url
-    }));
+    if (!json || typeof json.feeds !== "object") return null;
+    return json;
   } catch {
     return null;
   } finally {
@@ -667,7 +826,7 @@ async function fetchSingleFeed(feed) {
   }
 }
 
-async function refreshFeeds() {
+async function refreshFeeds({ force = false } = {}) {
   if (state.syncing) return;
   state.syncing = true;
   els.refreshBtn.disabled = true;
@@ -676,10 +835,12 @@ async function refreshFeeds() {
 
   startSpinner();
   els.refreshLabel.textContent = "syncing";
-  setProgress(24, 0, totalCount, true);
+  setProgress(28, 0, totalCount, true);
 
   if (!state.liveRss) {
-    await new Promise((r) => setTimeout(r, 240));
+    await new Promise((r) => setTimeout(r, 200));
+    state.data = structuredClone(INITIAL_DATA);
+    state.weather = structuredClone(EDITION_META.weather);
     state.lastUpdated = new Date();
     els.feedModeLabel.textContent = "curated snapshot";
     setProgress((activeFeeds.length / totalCount) * 100, activeFeeds.length, totalCount, false);
@@ -692,54 +853,186 @@ async function refreshFeeds() {
     return;
   }
 
-  let completed = 0;
-  const results = await Promise.all(
-    activeFeeds.map(async (feed) => {
-      const items = await fetchSingleFeed(feed);
-      completed += 1;
-      const pct = Math.max(24, Math.round((completed / Math.max(1, activeFeeds.length)) * 100));
-      setProgress(pct, completed, totalCount, true);
-      return { feed, items };
-    })
-  );
-
-  let liveCount = 0;
+  const snapshot = await fetchLocalLiveSnapshot(force);
   const freshData = structuredClone(INITIAL_DATA);
+  let liveCount = 0;
+  let feedsOk = 0;
 
-  for (const { feed, items } of results) {
-    if (!items || items.length === 0) continue;
-    liveCount += items.length;
-    if (feed.section === "world") {
-      freshData.world.stories = [...items, ...freshData.world.stories].slice(0, 6);
-    } else if (feed.section === "portugal") {
-      freshData.portugal.stories = [...items, ...freshData.portugal.stories].slice(0, 6);
-    } else if (feed.section === "ai") {
-      if (feed.id === "google-ai") {
-        freshData.ai.googleAi = items.slice(0, 4);
-      } else {
-        freshData.ai.general = items.slice(0, 4);
+  if (snapshot && snapshot.feeds) {
+    const feedsMap = snapshot.feeds;
+    for (const feed of activeFeeds) {
+      if (Array.isArray(feedsMap[feed.id]) && feedsMap[feed.id].length > 0) {
+        feedsOk += 1;
       }
-    } else if (feed.section === "networking") {
-      freshData.networking.stories = [...items, ...freshData.networking.stories].slice(0, 6);
-    } else if (feed.section === "cybersecurity") {
-      freshData.cybersecurity.stories = [...items, ...freshData.cybersecurity.stories].slice(0, 5);
-    } else if (feed.section === "hardware") {
-      freshData.hardware.maker = [...items, ...freshData.hardware.maker].slice(0, 5);
-    } else if (feed.section === "printing3d") {
-      freshData.hardware.printing3dNews = [...items, ...freshData.hardware.printing3dNews].slice(0, 4);
-    } else if (feed.section === "greentech") {
-      freshData.greentech = [...items, ...freshData.greentech].slice(0, 4);
-    } else if (feed.section === "sports") {
-      freshData.sports.benficaNews = [...items, ...freshData.sports.benficaNews].slice(0, 5);
+    }
+
+    if (snapshot.weather && typeof snapshot.weather.tempC === "number") {
+      state.weather = snapshot.weather;
+    }
+
+    const worldItems = mergeSectionItems(feedsMap, ["bbc-world", "guardian-world"], 6);
+    if (worldItems.length > 0) {
+      const [lead, ...rest] = worldItems;
+      freshData.world.lead = {
+        ...freshData.world.lead,
+        title: lead.title,
+        summary: lead.summary || freshData.world.lead.summary,
+        source: lead.source,
+        minutesAgo: lead.minutesAgo,
+        url: lead.url,
+        image: lead.image || freshData.world.lead.image,
+        fallbackImage: freshData.world.lead.image,
+        imageAlt: lead.title
+      };
+      if (rest.length > 0) freshData.world.stories = rest;
+      liveCount += worldItems.length;
+    }
+
+    const ptItems = mergeSectionItems(feedsMap, ["publico", "observador", "eco-pt"], 6);
+    if (ptItems.length > 0) {
+      const [lead, ...rest] = ptItems;
+      freshData.portugal.lead = {
+        ...freshData.portugal.lead,
+        title: lead.title,
+        summary: lead.summary || freshData.portugal.lead.summary,
+        source: lead.source,
+        minutesAgo: lead.minutesAgo,
+        url: lead.url,
+        image: lead.image || freshData.portugal.lead.image,
+        fallbackImage: freshData.portugal.lead.image,
+        imageAlt: lead.title
+      };
+      if (rest.length > 0) freshData.portugal.stories = rest;
+      liveCount += ptItems.length;
+    }
+
+    if (Array.isArray(snapshot.trends) && snapshot.trends.length > 0) {
+      freshData.socialTrends = snapshot.trends.slice(0, 6);
+      liveCount += freshData.socialTrends.length;
+    }
+
+    const googleAiItems = mergeSectionItems(feedsMap, ["google-ai"], 4);
+    if (googleAiItems.length > 0) {
+      freshData.ai.googleAi = googleAiItems;
+      liveCount += googleAiItems.length;
+    }
+    const generalAiItems = mergeSectionItems(feedsMap, ["ars-ai"], 4);
+    if (generalAiItems.length > 0) {
+      freshData.ai.general = generalAiItems;
+      liveCount += generalAiItems.length;
+    }
+    if (Array.isArray(snapshot.githubRepos) && snapshot.githubRepos.length > 0) {
+      freshData.ai.toolsAndRepos = snapshot.githubRepos.slice(0, 4);
+      liveCount += freshData.ai.toolsAndRepos.length;
+    }
+
+    const netItems = mergeSectionItems(feedsMap, ["cloudflare", "apnic"], 6);
+    if (netItems.length > 0) {
+      freshData.networking.stories = netItems;
+      liveCount += netItems.length;
+    }
+
+    const cyberItems = mergeSectionItems(feedsMap, ["krebs", "thehackernews"], 5);
+    if (cyberItems.length > 0) {
+      freshData.cybersecurity.stories = cyberItems;
+      liveCount += cyberItems.length;
+    }
+    if (Array.isArray(snapshot.cves) && snapshot.cves.length > 0) {
+      freshData.cybersecurity.advisories = snapshot.cves.slice(0, 5);
+      liveCount += freshData.cybersecurity.advisories.length;
+    }
+
+    const gadgetItems = mergeSectionItems(feedsMap, ["tomshardware"], 4);
+    if (gadgetItems.length > 0) {
+      freshData.hardware.gadgets = gadgetItems;
+      liveCount += gadgetItems.length;
+    }
+    const makerItems = mergeSectionItems(feedsMap, ["rpi-news", "hackaday"], 5);
+    if (makerItems.length > 0) {
+      freshData.hardware.maker = makerItems;
+      liveCount += makerItems.length;
+    }
+    const p3dItems = mergeSectionItems(feedsMap, ["3dpi", "prusa-blog"], 4);
+    if (p3dItems.length > 0) {
+      freshData.hardware.printing3dNews = p3dItems;
+      liveCount += p3dItems.length;
+    }
+
+    const greenItems = mergeSectionItems(feedsMap, ["canary-media", "electrek"], 4);
+    if (greenItems.length > 0) {
+      freshData.greentech = greenItems;
+      liveCount += greenItems.length;
+    }
+
+    const ptEventItems = mergeSectionItems(feedsMap, ["pt-events"], 6);
+    if (ptEventItems.length > 0) {
+      freshData.socialPt = ptEventItems.map((item) => {
+        const city = detectPtCity(`${item.title} ${item.summary}`);
+        return {
+          title: item.title,
+          city,
+          when: formatEventWhen(item.publishedAt),
+          venue: city,
+          source: item.source,
+          note: item.summary || "Live cultural & events coverage across Portugal.",
+          url: item.url
+        };
+      });
+      liveCount += ptEventItems.length;
+    }
+
+    const kidsItems = mergeSectionItems(feedsMap, ["pumpkin-pt"], 6);
+    if (kidsItems.length > 0) {
+      freshData.kidsPt = kidsItems.map((item) => {
+        const city = detectPtCity(`${item.title} ${item.summary}`);
+        const age = detectAgeGroup(`${item.title} ${item.summary}`);
+        return {
+          title: item.title,
+          ageGroup: age.ageGroup,
+          ageLabel: age.ageLabel,
+          city,
+          when: formatEventWhen(item.publishedAt),
+          venue: city,
+          source: item.source,
+          note: item.summary || "Family & kids guide from Pumpkin.pt.",
+          url: item.url
+        };
+      });
+      liveCount += kidsItems.length;
+    }
+
+    const benficaItems = mergeSectionItems(feedsMap, ["benfica-news"], 5);
+    if (benficaItems.length > 0) {
+      freshData.sports.benficaNews = benficaItems;
+      liveCount += benficaItems.length;
+    }
+    const sportsItems = mergeSectionItems(feedsMap, ["maisfutebol"], 4);
+    if (sportsItems.length > 0) {
+      freshData.sports.broaderSports = sportsItems;
+      liveCount += sportsItems.length;
+    }
+
+    if (snapshot.benficaMatch && typeof snapshot.benficaMatch === "object") {
+      if (Array.isArray(snapshot.benficaMatch.standings) && snapshot.benficaMatch.standings.length > 0) {
+        freshData.sports.benficaMatch.standings = snapshot.benficaMatch.standings;
+      }
+      if (snapshot.benficaMatch.lastMatch) {
+        freshData.sports.benficaMatch.lastMatch = snapshot.benficaMatch.lastMatch;
+      }
+      if (snapshot.benficaMatch.nextMatch) {
+        freshData.sports.benficaMatch.nextMatch = snapshot.benficaMatch.nextMatch;
+      }
+      liveCount += 1;
     }
   }
 
   state.data = freshData;
-  state.lastUpdated = new Date();
+  state.lastUpdated = snapshot?.meta?.fetchedAt ? new Date(snapshot.meta.fetchedAt) : new Date();
   els.feedModeLabel.textContent =
-    liveCount > 0 ? `live rss (${liveCount} items)` : "curated snapshot (offline fallback)";
+    liveCount > 0 ? `live sync (${liveCount} items)` : "curated snapshot (offline fallback)";
 
-  setProgress((activeFeeds.length / totalCount) * 100, activeFeeds.length, totalCount, false);
+  const okCount = liveCount > 0 ? feedsOk : activeFeeds.length;
+  setProgress((okCount / Math.max(1, totalCount)) * 100, okCount, totalCount, false);
   updateClock();
   renderAll();
   stopSpinner();
@@ -829,7 +1122,7 @@ function setupSettingsDialog() {
 
     scheduleAutoRefresh();
     dialog.close();
-    refreshFeeds();
+    refreshFeeds({ force: true });
   });
 
   window.addEventListener("storage", (event) => {
@@ -910,7 +1203,7 @@ function setupInteractions() {
     }
   });
 
-  els.refreshBtn.addEventListener("click", refreshFeeds);
+  els.refreshBtn.addEventListener("click", () => refreshFeeds({ force: true }));
 
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
@@ -923,7 +1216,7 @@ function setupInteractions() {
     } else if (e.key === "t" || e.key === "T") {
       cycleTheme();
     } else if (e.key === "r" || e.key === "R") {
-      refreshFeeds();
+      refreshFeeds({ force: true });
     } else if (e.key === "s" || e.key === "S") {
       els.openSettingsBtn.click();
     } else if (e.key >= "1" && e.key <= "9") {
@@ -960,6 +1253,7 @@ function setupScrollSpy() {
 
 function init() {
   syncThemeUI();
+  syncDotfilesTheme();
   updateClock();
   setInterval(updateClock, 1000);
   const activeCount = RSS_FEEDS.filter((f) => !state.disabledFeeds.has(f.id)).length;

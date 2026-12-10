@@ -64,9 +64,9 @@
             <div id="syncProgressFill" class="progress-fill" style="width: 100%;"></div>
           </div>
           <div class="progress-stats">
-            <span id="feedFraction"><strong>18/18</strong> feeds</span>
+            <span id="feedFraction"><strong>22/22</strong> feeds</span>
             <span class="meta-sep" aria-hidden="true">·</span>
-            <span id="feedModeLabel">curated snapshot</span>
+            <span id="feedModeLabel">live sync</span>
             <span class="meta-sep" aria-hidden="true">·</span>
             <span id="lastUpdatedTime" class="tabular">just now</span>
           </div>
@@ -79,38 +79,38 @@
       <section class="telemetry-strip" aria-label="Daily desk overview">
         <a href="#frontpage" class="metric-cell">
           <span class="metric-head"><span>world &amp; pt</span><span class="glyph-ok" aria-hidden="true">✓</span></span>
-          <span class="metric-val-line"><span class="metric-val">10 leads</span><span class="metric-unit">9m ago</span></span>
-          <span class="metric-sub">FT · Reuters · Público · ECO</span>
+          <span class="metric-val-line"><span class="metric-val" id="metricWorldVal">12 leads</span><span class="metric-unit" id="metricWorldUnit">live</span></span>
+          <span class="metric-sub" id="metricWorldSub">BBC · Guardian · Público · ECO</span>
         </a>
 
         <a href="#social-trends" class="metric-cell">
           <span class="metric-head"><span>x.com &amp; ig</span><span class="metric-spark" aria-hidden="true">▁▃▅▆█▇</span></span>
-          <span class="metric-val-line"><span class="metric-val">6 trends</span><span class="metric-unit">218K</span></span>
-          <span class="metric-sub">#SLBenfica · Gemini · Lisboa</span>
+          <span class="metric-val-line"><span class="metric-val" id="metricTrendsVal">6 trends</span><span class="metric-unit" id="metricTrendsUnit">PT</span></span>
+          <span class="metric-sub" id="metricTrendsSub">Google Trends Portugal</span>
         </a>
 
         <a href="#ai-desk" class="metric-cell">
           <span class="metric-head"><span>ai &amp; google</span><span class="glyph-active" aria-hidden="true">✦</span></span>
-          <span class="metric-val-line"><span class="metric-val">+5.9k ★</span><span class="metric-unit">4 repos</span></span>
-          <span class="metric-sub">DeepMind · AI Studio · Gemma</span>
+          <span class="metric-val-line"><span class="metric-val" id="metricAiVal">4 repos</span><span class="metric-unit" id="metricAiUnit">live</span></span>
+          <span class="metric-sub" id="metricAiSub">Google AI · Ars · GitHub</span>
         </a>
 
         <a href="#networking" class="metric-cell">
           <span class="metric-head"><span>net &amp; ddi</span><span class="glyph-sky" aria-hidden="true">◈</span></span>
-          <span class="metric-val-line"><span class="metric-val">54.8% ROA</span><span class="metric-unit">DELEG</span></span>
-          <span class="metric-sub">Kea 2.6 · DoQ · BGP RPKI</span>
+          <span class="metric-val-line"><span class="metric-val" id="metricNetVal">6 briefs</span><span class="metric-unit" id="metricNetUnit">live</span></span>
+          <span class="metric-sub" id="metricNetSub">Cloudflare · APNIC · RPKI</span>
         </a>
 
         <a href="#cybersecurity" class="metric-cell is-fault">
           <span class="metric-head"><span>cybersec</span><span class="glyph-fault" aria-hidden="true">!</span></span>
-          <span class="metric-val-line"><span class="metric-val">1 critical</span><span class="metric-unit">4 CVEs</span></span>
-          <span class="metric-sub">CNCS PT · VPN · BIND 9</span>
+          <span class="metric-val-line"><span class="metric-val" id="metricCyberVal">5 KEV</span><span class="metric-unit" id="metricCyberUnit">CVEs</span></span>
+          <span class="metric-sub" id="metricCyberSub">CISA KEV · Krebs · THN</span>
         </a>
 
         <a href="#sports-benfica" class="metric-cell is-benfica">
           <span class="metric-head"><span>sl benfica</span><span class="glyph-fault" aria-hidden="true">★</span></span>
-          <span class="metric-val-line"><span class="metric-val">#1 · 34 pts</span><span class="metric-unit">20:00</span></span>
-          <span class="metric-sub">vs Inter · UCL Luz tonight</span>
+          <span class="metric-val-line"><span class="metric-val" id="metricBenficaVal">SL Benfica</span><span class="metric-unit" id="metricBenficaUnit">live</span></span>
+          <span class="metric-sub" id="metricBenficaSub">Liga Portugal · Europa</span>
         </a>
       </section>
 
@@ -452,8 +452,8 @@
       <section class="dialog-group">
         <h3 class="tree-group-heading">live rss sync</h3>
         <label class="toggle-row">
-          <input type="checkbox" id="liveRssToggle">
-          <span>Fetch live RSS headlines via RSS-to-JSON bridge on refresh (falls back gracefully to curated snapshot when offline)</span>
+          <input type="checkbox" id="liveRssToggle" checked>
+          <span>Fetch live RSS feeds, Lisboa weather, CISA CVEs, Trends &amp; GitHub AI repos via local Pulse server (falls back gracefully to curated snapshot when offline)</span>
         </label>
         <div class="select-row">
           <label for="refreshIntervalSelect">auto-refresh cadence</label>

@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""dotfiles theme.d hook for Pulse.
+
+Receives the dotfiles palette contract and maps it to Pulse's three built-in
+themes (everforest-dark, nord-dark, everforest-light), writing
+~/.config/pulse/theme.json atomically.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+
+def map_theme(theme_id: str, mode: str) -> str:
+    tid = theme_id.strip().lower()
+    m = mode.strip().lower()
+    if "light" in tid or m == "light":
+        return "everforest-light"
+    if "nord" in tid:
+        return "nord-dark"
+    return "everforest-dark"
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 4:
+        print(
+            "Usage: pulse-theme <theme_id> <name> <mode> [<bg> ...]",
+            file=sys.stderr,
+        )
+        return 1
+
+    theme_id, name, mode = argv[1], argv[2], argv[3]
+    pulse_theme = map_theme(theme_id, mode)
+
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
+    out_path = config_home / "pulse" / "theme.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    payload = {
+        "source": "dotfiles",
+        "dotfilesId": theme_id,
+        "dotfilesName": name,
+        "mode": mode if mode in ("light", "dark") else "dark",
+        "theme": pulse_theme,
+        "updatedAt": int(time.time() * 1000),
+    }
+
+    tmp = out_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(out_path)
+    print(f"{pulse_theme} (from {name})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

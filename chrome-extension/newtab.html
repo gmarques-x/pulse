@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>pulse</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #1d232b;
+      --fg: #d3c6aa;
+      --muted: #859289;
+      --accent: #83c092;
+      --border: #434e59;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .panel {
+      display: none;
+      max-width: 520px;
+      width: 100%;
+      border: 1px solid var(--border);
+      padding: 20px 22px;
+    }
+    .panel.is-visible { display: block; }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    p { margin: 0 0 12px; color: var(--muted); }
+    code {
+      display: block;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      margin: 10px 0 14px;
+      overflow-x: auto;
+    }
+    a, button {
+      font: inherit;
+      color: var(--accent);
+      background: none;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    a:hover, button:hover { border-color: var(--accent); }
+    .actions { display: flex; gap: 10px; align-items: center; }
+  </style>
+</head>
+<body>
+  <main class="panel" id="offlinePanel" aria-live="polite">
+    <h1>✦ pulse · local server offline</h1>
+    <p>Could not reach <span id="targetUrl">http://127.0.0.1:8765/</span>. Run the installer to start the background service:</p>
+    <code>~/Developer/pulse/install.sh</code>
+    <div class="actions">
+      <button type="button" id="retryBtn">retry</button>
+      <a id="openDirect" href="http://127.0.0.1:8765/">open directly</a>
+    </div>
+  </main>
+  <script src="newtab.js"></script>
+</body>
+</html>
